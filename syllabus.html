@@ -1,0 +1,459 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronDown, ChevronRight, Calendar, Clock, User, Mail, Phone, ExternalLink, CheckCircle, Circle } from 'lucide-react';
+
+const InteractiveSyllabus = () => {
+  const [expandedSections, setExpandedSections] = useState({
+    welcome: true,
+    schedule: false,
+    assignments: false,
+    policies: false,
+    resources: false,
+    grading: false
+  });
+
+  const [completedAssignments, setCompletedAssignments] = useState({});
+  const [currentGrade, setCurrentGrade] = useState(0);
+
+  const toggleSection = (section) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
+  const toggleAssignment = (assignmentId) => {
+    setCompletedAssignments(prev => ({
+      ...prev,
+      [assignmentId]: !prev[assignmentId]
+    }));
+  };
+
+  useEffect(() => {
+    const completed = Object.values(completedAssignments).filter(Boolean).length;
+    const total = assignments.length;
+    setCurrentGrade(total > 0 ? Math.round((completed / total) * 100) : 0);
+  }, [completedAssignments]);
+
+  const assignments = [
+    { id: 'proposal', name: 'Capstone Proposal', points: 1, due: 'Module 1', category: 'Capstone Project' },
+    { id: 'update1', name: 'Capstone Update', points: 1, due: 'Module 3', category: 'Capstone Project' },
+    { id: 'draft', name: 'Capstone Rough Draft', points: 3, due: 'Module 7', category: 'Capstone Project' },
+    { id: 'final', name: 'Final Capstone Submission', points: 35, due: 'Final Week', category: 'Capstone Project' },
+    { id: 'disc1', name: 'Discussion 1', points: 4, due: 'Module 1', category: 'Discussions' },
+    { id: 'disc2', name: 'Discussion 2', points: 4, due: 'Module 2', category: 'Discussions' },
+    { id: 'disc4', name: 'Discussion 4', points: 4, due: 'Module 4', category: 'Discussions' },
+    { id: 'tools', name: 'Tools of the Trade Paper', points: 10, due: 'Module 3', category: 'Papers' },
+    { id: 'credo', name: 'Professional Credo Paper', points: 10, due: 'Module 5', category: 'Papers' },
+    { id: 'career', name: 'Career Engagement Activities', points: 10, due: 'Ongoing', category: 'Activities' },
+    { id: 'reflection', name: 'Reflection Essay', points: 3, due: 'Module 6', category: 'Papers' },
+    { id: 'attendance', name: 'Class Attendance (5 sessions)', points: 5, due: 'Throughout', category: 'Participation' },
+    { id: 'presentation', name: 'Final Presentation', points: 10, due: 'Dec 5 or 11', category: 'Presentation' }
+  ];
+
+  const zoomSessions = [
+    { date: 'Thursday, August 28, 2025', time: '6:00-8:00 PM CT', type: 'Orientation' },
+    { date: 'Thursday, October 2, 2025', time: '6:00-9:00 PM CT', type: 'Mid-Semester Check-in' },
+    { date: 'Thursday, November 13, 2025', time: '6:00-8:00 PM CT', type: 'Project Workshop' },
+    { date: 'Thursday, December 4, 2025', time: '6:00-9:00 PM CT', type: 'Presentations Group 1' },
+    { date: 'Thursday, December 11, 2025', time: '6:00-9:00 PM CT', type: 'Presentations Group 2' }
+  ];
+
+  const officeHours = [
+    { date: 'Thursday, September 4, 2025', time: '5:00-7:00 PM CT' },
+    { date: 'Tuesday, October 21, 2025', time: '5:00-7:00 PM CT' },
+    { date: 'Thursday, November 20, 2025', time: '5:00-7:00 PM CT' }
+  ];
+
+  const SectionHeader = ({ title, isExpanded, onClick, icon: Icon }) => (
+    <button
+      onClick={onClick}
+      className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg"
+    >
+      <div className="flex items-center gap-3">
+        {Icon && <Icon size={24} />}
+        <h2 className="text-xl font-bold">{title}</h2>
+      </div>
+      {isExpanded ? <ChevronDown size={24} /> : <ChevronRight size={24} />}
+    </button>
+  );
+
+  return (
+    <div className="max-w-6xl mx-auto p-6 bg-gray-50 min-h-screen">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-800 to-purple-800 text-white p-8 rounded-xl shadow-2xl mb-8">
+        <h1 className="text-4xl font-bold mb-2">MPNA 695-50</h1>
+        <h2 className="text-2xl mb-4">Capstone in Community Oriented Management</h2>
+        <div className="grid md:grid-cols-3 gap-4 text-sm">
+          <div className="flex items-center gap-2">
+            <User size={16} />
+            <span>Dr. Crystal Saric Fashant</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Mail size={16} />
+            <span>Crystal.Fashant@metrostate.edu</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Phone size={16} />
+            <span>651-999-5853</span>
+          </div>
+        </div>
+        <div className="mt-4 p-4 bg-white/10 rounded-lg">
+          <p className="text-lg"><strong>Fall 2025</strong> • August 28 - December 11, 2025 • 4 Credits</p>
+        </div>
+      </div>
+
+      {/* Quick Navigation */}
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-8">
+        {Object.keys(expandedSections).map(section => (
+          <button
+            key={section}
+            onClick={() => toggleSection(section)}
+            className="p-3 bg-white rounded-lg shadow hover:shadow-md transition-shadow capitalize text-sm font-medium text-gray-700 hover:text-blue-600"
+          >
+            {section === 'welcome' ? 'Course Info' : section}
+          </button>
+        ))}
+      </div>
+
+      {/* Progress Tracker */}
+      <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <h3 className="text-xl font-bold mb-4 text-gray-800">Your Progress</h3>
+        <div className="flex items-center gap-4 mb-4">
+          <div className="flex-1 bg-gray-200 rounded-full h-4">
+            <div 
+              className="bg-gradient-to-r from-green-400 to-blue-500 h-4 rounded-full transition-all duration-500"
+              style={{ width: `${currentGrade}%` }}
+            ></div>
+          </div>
+          <span className="text-2xl font-bold text-gray-800">{currentGrade}%</span>
+        </div>
+        <p className="text-gray-600">
+          {Object.values(completedAssignments).filter(Boolean).length} of {assignments.length} assignments completed
+        </p>
+      </div>
+
+      {/* Welcome Section */}
+      <div className="space-y-6">
+        <SectionHeader
+          title="Course Information & Welcome"
+          isExpanded={expandedSections.welcome}
+          onClick={() => toggleSection('welcome')}
+          icon={User}
+        />
+        
+        {expandedSections.welcome && (
+          <div className="bg-white rounded-xl shadow-lg p-6 space-y-6">
+            <div className="bg-blue-50 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold mb-3 text-blue-800">Welcome Message</h3>
+              <p className="text-gray-700 leading-relaxed">
+                Hello! Welcome to MPNA 695-50 Capstone in Community Oriented Management. 
+                This is a 4-credit required course, lasting for 15 weeks. Our class officially 
+                begins on Thursday, August 28 and ends on Thursday, December 11, 2025.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-green-50 p-6 rounded-lg">
+                <h4 className="text-lg font-semibold mb-3 text-green-800">Course Learning Objectives</h4>
+                <ol className="space-y-2 text-sm text-gray-700">
+                  <li>1. Integrate learning and experience in addressing public issues</li>
+                  <li>2. Develop research, analysis, and problem-solving abilities</li>
+                  <li>3. Reflect on collaborative governance challenges</li>
+                  <li>4. Set the stage for life-long learning</li>
+                  <li>5. Clarify personal and professional values</li>
+                </ol>
+              </div>
+
+              <div className="bg-purple-50 p-6 rounded-lg">
+                <h4 className="text-lg font-semibold mb-3 text-purple-800">Weekly Expectations</h4>
+                <p className="text-sm text-gray-700 mb-3">
+                  <strong>12-16 hours per week</strong> of coursework expected
+                </p>
+                <ul className="space-y-1 text-sm text-gray-700">
+                  <li>• Complete assigned readings</li>
+                  <li>• Participate in discussions</li>
+                  <li>• Work on capstone project</li>
+                  <li>• Attend mandatory Zoom sessions</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="bg-orange-50 p-6 rounded-lg">
+              <h4 className="text-lg font-semibold mb-3 text-orange-800">Important Dates</h4>
+              <div className="grid md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <strong>Drop with Refund:</strong> Friday, August 29, 2025
+                </div>
+                <div>
+                  <strong>Withdraw (no refund):</strong> November 24, 2025
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Schedule Section */}
+        <SectionHeader
+          title="Class Schedule & Sessions"
+          isExpanded={expandedSections.schedule}
+          onClick={() => toggleSection('schedule')}
+          icon={Calendar}
+        />
+
+        {expandedSections.schedule && (
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="grid lg:grid-cols-2 gap-8">
+              <div>
+                <h4 className="text-lg font-semibold mb-4 text-red-600">
+                  🔴 REQUIRED Zoom Sessions
+                </h4>
+                <div className="space-y-3">
+                  {zoomSessions.map((session, index) => (
+                    <div key={index} className="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
+                      <div className="font-medium text-red-800">{session.date}</div>
+                      <div className="text-red-700">{session.time}</div>
+                      <div className="text-sm text-red-600">{session.type}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 p-3 bg-blue-100 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <strong>Zoom Link:</strong> 
+                    <a href="https://minnstate.zoom.us/j/94737891691" 
+                       className="ml-2 text-blue-600 hover:underline"
+                       target="_blank" rel="noopener noreferrer">
+                      Join Session <ExternalLink size={12} className="inline" />
+                    </a>
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-lg font-semibold mb-4 text-green-600">
+                  💚 Optional Office Hours
+                </h4>
+                <div className="space-y-3">
+                  {officeHours.map((session, index) => (
+                    <div key={index} className="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                      <div className="font-medium text-green-800">{session.date}</div>
+                      <div className="text-green-700">{session.time}</div>
+                      <div className="text-sm text-green-600">Drop-in Hours</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 p-3 bg-gray-100 rounded-lg">
+                  <p className="text-sm text-gray-700">
+                    Same Zoom link as class sessions. No password required.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Assignments Section */}
+        <SectionHeader
+          title="Assignments & Grade Tracker"
+          isExpanded={expandedSections.assignments}
+          onClick={() => toggleSection('assignments')}
+          icon={CheckCircle}
+        />
+
+        {expandedSections.assignments && (
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="grid lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <h4 className="text-lg font-semibold mb-4">Assignment Checklist</h4>
+                <div className="space-y-3">
+                  {assignments.map((assignment) => (
+                    <div
+                      key={assignment.id}
+                      className={`flex items-center justify-between p-4 rounded-lg border-2 transition-all ${
+                        completedAssignments[assignment.id]
+                          ? 'bg-green-50 border-green-200'
+                          : 'bg-gray-50 border-gray-200 hover:border-blue-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => toggleAssignment(assignment.id)}
+                          className="text-2xl"
+                        >
+                          {completedAssignments[assignment.id] ? 
+                            <CheckCircle className="text-green-600" size={20} /> : 
+                            <Circle className="text-gray-400" size={20} />
+                          }
+                        </button>
+                        <div>
+                          <div className="font-medium">{assignment.name}</div>
+                          <div className="text-sm text-gray-600">
+                            Due: {assignment.due} • Category: {assignment.category}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-lg font-semibold text-blue-600">
+                        {assignment.points} pts
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-lg font-semibold mb-4">Grade Breakdown</h4>
+                <div className="space-y-3">
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <div className="font-medium">Capstone Project</div>
+                    <div className="text-2xl font-bold text-blue-600">40%</div>
+                    <div className="text-sm text-gray-600">40 points total</div>
+                  </div>
+                  
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <div className="font-medium">Discussions</div>
+                    <div className="text-2xl font-bold text-green-600">12%</div>
+                    <div className="text-sm text-gray-600">12 points total</div>
+                  </div>
+                  
+                  <div className="bg-purple-50 p-4 rounded-lg">
+                    <div className="font-medium">Papers & Activities</div>
+                    <div className="text-2xl font-bold text-purple-600">30%</div>
+                    <div className="text-sm text-gray-600">30 points total</div>
+                  </div>
+
+                  <div className="bg-orange-50 p-4 rounded-lg">
+                    <div className="font-medium">Presentation & Participation</div>
+                    <div className="text-2xl font-bold text-orange-600">18%</div>
+                    <div className="text-sm text-gray-600">18 points total</div>
+                  </div>
+                </div>
+
+                <div className="mt-6 p-4 bg-gray-100 rounded-lg">
+                  <h5 className="font-semibold mb-2">Grading Scale</h5>
+                  <div className="text-sm space-y-1">
+                    <div>A: 94-100% | A-: 90-93.9%</div>
+                    <div>B+: 88-89.9% | B: 83-87.9%</div>
+                    <div>B-: 80-82.9% | C+: 78-79.9%</div>
+                    <div>C: 70-77.9% | F: Below 70%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Policies Section */}
+        <SectionHeader
+          title="Course Policies & Guidelines"
+          isExpanded={expandedSections.policies}
+          onClick={() => toggleSection('policies')}
+          icon={Clock}
+        />
+
+        {expandedSections.policies && (
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
+                  <h5 className="font-semibold text-red-800 mb-2">Late Work Policy</h5>
+                  <ul className="text-sm text-red-700 space-y-1">
+                    <li>• Discussion posts: -10% per 24hrs late</li>
+                    <li>• Response posts: All-or-nothing</li>
+                    <li>• Papers: -5% per 24hrs late</li>
+                    <li>• Request extensions BEFORE due date</li>
+                  </ul>
+                </div>
+
+                <div className="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                  <h5 className="font-semibold text-yellow-800 mb-2">AI & Plagiarism Policy</h5>
+                  <p className="text-sm text-yellow-700">
+                    <strong>NO AI tools allowed</strong> (ChatGPT, etc.). All work must be original. 
+                    TurnItIn software detects both plagiarism and AI content.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <h5 className="font-semibold text-blue-800 mb-2">Writing Expectations</h5>
+                  <ul className="text-sm text-blue-700 space-y-1">
+                    <li>• APA format (7th edition)</li>
+                    <li>• 12pt Times New Roman, double-spaced</li>
+                    <li>• Proper headings and organization</li>
+                    <li>• Use Metro State library sources</li>
+                  </ul>
+                </div>
+
+                <div className="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                  <h5 className="font-semibold text-green-800 mb-2">Respect Statement</h5>
+                  <p className="text-sm text-green-700">
+                    This is a safe classroom where all are welcome. We practice respectful 
+                    dialogue and learn from diverse perspectives.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* University Resources */}
+        <SectionHeader
+          title="University Resources & Support"
+          isExpanded={expandedSections.resources}
+          onClick={() => toggleSection('resources')}
+          icon={ExternalLink}
+        />
+
+        {expandedSections.resources && (
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="grid md:grid-cols-3 gap-6">
+              <div>
+                <h5 className="font-semibold mb-3 text-blue-600">Academic Support</h5>
+                <ul className="space-y-2 text-sm">
+                  <li><strong>Library Services:</strong> 651-793-1614</li>
+                  <li><strong>Tutoring:</strong> Access via D2L "Metro Tutoring"</li>
+                  <li><strong>Writing Center:</strong> Available through tutoring</li>
+                  <li><strong>IT Help Desk:</strong> 651-793-1240</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 className="font-semibold mb-3 text-green-600">Student Services</h5>
+                <ul className="space-y-2 text-sm">
+                  <li><strong>Counseling:</strong> 651-793-1568</li>
+                  <li><strong>Career Center:</strong> metrostate.edu/students/support/career</li>
+                  <li><strong>Accessibility Resources:</strong> 651-793-1549</li>
+                  <li><strong>Gateway Services:</strong> 651-793-1300</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 className="font-semibold mb-3 text-purple-600">Specialized Support</h5>
+                <ul className="space-y-2 text-sm">
+                  <li><strong>Food Pantry:</strong> M-F 10am-4pm</li>
+                  <li><strong>Student Parent Center:</strong> 651-793-1564</li>
+                  <li><strong>Veterans Services:</strong> 651-793-1567</li>
+                  <li><strong>Multicultural Services:</strong> Various offices</li>
+                </ul>
+              </div>
+            </div>
+            
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+              <p className="text-sm text-blue-800">
+                <strong>Remember:</strong> All these services are FREE and included in your tuition. 
+                Don't hesitate to use them!
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="mt-12 text-center text-gray-500 text-sm">
+        <p>MPNA 695 Capstone • Fall 2025 • Dr. Crystal Fashant</p>
+        <p>Interactive Syllabus • Updated for Fall 2025</p>
+      </div>
+    </div>
+  );
+};
+
+export default InteractiveSyllabus;
